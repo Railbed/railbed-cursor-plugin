@@ -1,18 +1,18 @@
 {
   "name": "railbed",
   "owner": {
-    "name": "Railbed by MediaGlobe",
+    "name": "Railbed, LLC",
     "email": "support@railbed.com"
   },
   "metadata": {
     "description": "Railbed's official plugin for Cursor and Grok Bot.",
-    "version": "1.3.0"
+    "version": "1.7.0"
   },
   "plugins": [
     {
       "name": "railbed",
       "source": "./",
-      "description": "Build Railbed card checkout, inspect payments and diagnose webhooks, with every change confirmed in Railbed."
+      "description": "Build Railbed card checkout, inspect payments, manage subscriptions and diagnose webhooks, with every change confirmed in Railbed."
     }
   ]
 }

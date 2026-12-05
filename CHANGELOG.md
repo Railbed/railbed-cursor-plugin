@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.7.0 — 2026-12-05
+
+- New skill, `improve-conversion`: read the business's customer journeys to see where Live buyers drop off (Viewed, Started, Went to a provider, Paid), where unpaid buyers stopped, and what converts by item, source, country, device and way to pay, open one buyer's visits and steps, and suggest changes grounded in those figures. It only reads.
+- Needs server 1.15.0 for `railbed_list_customer_journeys` and `railbed_get_customer_journey`; everything else works as before.
+
+## 1.6.1 — 2026-12-02
+
+- A buyer the business already named isn't asked for their email again: the integration skill, the `railbed-integrate` command and the reviewer teach sending the signed-in user's email from the server's own record (`customer_email`, with `customer.name` when the checkout asks for a name) when the server creates a checkout session. Railbed's page then opens on the ways to pay, showing "Paying as …", on the hosted page, in `Railbed.open` and in an embed opened with `session="pay_…"`, and an own-UI button goes straight to its provider with the email set. Taking that email from the browser, or relying on the embed's `email` attribute to skip the step, is a finding.
+- The test skill says such a session starts by itself when its page opens, so opening it is enough before a simulation.
+- No new tools; works with the same server as 1.6.0.
+
+## 1.6.0 — 2026-12-01
+
+- Own buttons for each way to pay: the integration skill and the reviewer teach a separate Cash App, PayPal, Venmo, Apple Pay or Crypto button in the merchant's own checkout screen. Each button is the started session's provider found by `id` (Apple Pay falls back to `stripe` or `topper` under the dedicated route's minimum), Crypto opens the session's new `crypto_url`, a missing provider hides its button and a fallback stays.
+- The assistant can read the business's card providers and what a buyer would be offered for an amount with `railbed_list_payment_methods`.
+- Needs server 1.14.0 for `railbed_list_payment_methods`; everything else works as before.
+
+## 1.5.0 — 2026-11-23
+
+- New skill, `manage-subscriptions`: answer who is subscribed, past due or in a trial and what recurring revenue and churn look like (kept per currency), and prepare subscribing a customer to a plan, cancelling now or at the end of the paid time, pausing, resuming or keeping a subscription, for you to confirm in Railbed. Each period is an invoice the customer pays themselves; the assistant never describes it as an automatic charge.
+- Needs server 1.11.0 for the subscription tools; everything else works with 1.9.0.
+
+## 1.4.0 — 2026-11-22
+
+- Invoices: The assistant can list and read invoices (`railbed_list_invoices`, `railbed_get_invoice`) and prepare an invoice with line items, discount, tax, a due date, part payments and reminders, or emailing or voiding one, for you to confirm in Railbed (`railbed_create_invoice`, `railbed_send_invoice`, `railbed_void_invoice`).
+- Payments read by the assistant carry the invoice they're toward (`invoice_id`) and any `tip`.
+- An invoice needs a customer's name and email only to be emailed; one shared by its link can go without them. Invoices also take the card providers they offer and the page the payer lands on after paying.
+- The integration skill and the reviewer cover invoices made through the API: `POST /v1/invoices` honors `Idempotency-Key` as checkout sessions do, the `invoice.*` webhook events go only to an endpoint that names them, `PATCH /v1/webhook_endpoints/:id` changes an endpoint's events, and an invoice can pay another saved wallet with `payout_wallet_id`.
+- The webhook skill names the invoice events and says an endpoint a tool added through the API is removed once its receiver answers 410 Gone.
+- Needs server 1.9.0.
+- The README asks for an invoice where it used to ask for a payment link, and names server 1.9.0 as the version it needs.
+
+## 1.3.1 — 2026-11-17
+
+- The author, publisher and copyright name Railbed, LLC, the company behind Railbed. Nothing else changed.
+
 ## 1.3.0 — 2026-11-17
 
 - The integration skill starts from the tested recipe for the project's stack and the playbook at checkouts.md, instead of a blank page, and ends with the Test proof.

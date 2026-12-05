@@ -1,6 +1,6 @@
 ---
 name: prepare-railbed-changes
-description: Prepare a Railbed change for the person to confirm in their browser, such as a one-off payment link, a reusable checkout page, pricing table or widget, or a payment-link cancellation. Use when asked to create, set up, invoice, cancel or "make a link for" something in Railbed. Covers exact amounts, idempotency keys, the confirmation URL and railbed_get_operation.
+description: Prepare a Railbed change for the person to confirm in their browser, such as an invoice with line items, emailing or voiding an invoice, a one-off payment link, a reusable checkout page, pricing table or widget, or a payment-link cancellation. Use when asked to create, set up, invoice, bill, send, remind, void, cancel or "make a link for" something in Railbed. Covers exact amounts, idempotency keys, the confirmation URL and railbed_get_operation.
 ---
 
 # Prepare Railbed changes
@@ -14,13 +14,14 @@ Every create and cancel is a proposal. Nothing exists, changes or is sent until 
    - `amount` as a decimal string with at most two places, `"49.00"`, from `1.00` to `100000.00`, and a `currency` of `USD`, `EUR`, `GBP`, `CAD`, `AUD`, `INR` or `SEK`. Never guess a currency.
    - A `description` the payer or buyer will see.
    - For a payment link: `customer_name`, `customer_email`, `reference`, `memo`, `expires_in_days` (1–365, default 7) and `success_url` as given, and `routing` only when the person names how payers reach a card provider: `{ "choice": "buyer" | "smart" | "fixed", "provider", "fallback", "providers": [ids] }`. Leave `routing` out and the payer chooses from every card provider the business offers; `smart` sends the payer to Smart Routing's pick, and `fixed` to one `provider`. A link is one payment for one payer.
+   - For an invoice (`railbed_create_invoice`): the `currency`, one `lines` entry per thing billed with its `description`, a `quantity` as decimal text (`"2.5"`, default `"1"`) and a `unit_amount`, and only when the person gives them: `discount` (`amount` or `percent`), `tax` (`percent` and a `label`), `due_date` (`YYYY-MM-DD`, today or later; required unless it stays a draft), `allow_partial` with an optional `min_payment` deposit, `allow_tip`, `reminders` (days around the due date, such as `[-3, 0, 3]`), `email_receipts`, `memo`, `terms`, `reference`, `routing` (which card providers it offers, as for a payment link) and `success_url`. The `customer` (`name`, `email`, `company`, `phone`) goes in when the person gives it; only emailing needs both `name` and `email`. `issue` says what confirming does: `draft` (team only), `link` (the default: created, its page ready to share, with or without a customer) or `email` (created and emailed with its PDF, with an optional `message`). Ask before choosing `email`: it reaches the real customer in Live. An invoice covers one amount too (one line), so prefer it to a payment link.
    - For a reusable checkout: `kind` (`page` by default, `pricing_table` or `widget`), `name`, and for a pricing table `configuration.plans`: one to four plans, each with a `name`, one or two `prices` of `amount` and an optional `unit` label, `features` (up to 12 short lines; `[]` when there are none) and `recommended` (`true` or `false`), plus an optional `description`. Railbed does not renew subscriptions; a unit is a label. Pages and widgets need `amount`.
-3. When the request could be a repeat, look first: `railbed_list_payment_links` or `railbed_list_checkouts`.
+3. When the request could be a repeat, look first: `railbed_list_invoices`, `railbed_list_payment_links` or `railbed_list_checkouts`.
 
 ## Propose
 
 1. Choose one `idempotency_key` for this intended change (1–100 visible ASCII characters, no spaces) and keep it for the rest of the task.
-2. Call `railbed_create_payment_link`, `railbed_create_checkout` or `railbed_cancel_payment_link` (with the `payment_id`) once with that key.
+2. Call `railbed_create_invoice`, `railbed_send_invoice` or `railbed_void_invoice` (with the `invoice_id`), `railbed_create_payment_link`, `railbed_create_checkout` or `railbed_cancel_payment_link` (with the `payment_id`) once with that key.
 3. The result carries an `operation_id`, a `confirmation_url` and an expiry. Give the person the URL, repeat the values they will see (amount with currency, description, payer, expiry), and say the change is pending. The page can be confirmed for 15 minutes; after that, prepare it again.
 
 ## After the person confirms
@@ -37,6 +38,13 @@ Every create and cancel is a proposal. Nothing exists, changes or is sent until 
 - Repeat an interrupted or timed-out call with the same key and the same arguments; Railbed returns the same proposal.
 - The same key with different values is refused as `idempotency_conflict`. A changed request is a new change with a new key, once the person asks for it.
 - At most 20 proposals can wait per connection. If refused for that reason, ask the person to confirm or cancel the waiting ones.
+
+## Invoices after they exist
+
+- `railbed_send_invoice` emails the invoice and its PDF to its customer, and a reminder after the first time; a draft is created as it is sent. It needs the customer's name and email on the invoice (`customer_required` otherwise: the person adds them in Railbed, or shares the invoice's page instead). A Test invoice's copy goes to the person confirming, never the customer. Railbed limits sends to one a minute and ten a day per invoice.
+- `railbed_void_invoice` stops collection: the page stops taking payments and reminders stop. A payment already under way still counts. A paid invoice can't be voided, and voiding never refunds.
+- A payment link is listed as an invoice of `kind: "link"`, but it is sent by sharing its link and canceled with `railbed_cancel_payment_link`. The dashboard calls it an invoice, so say invoice to the person; "payment link" is only the API's and the tools' name for it.
+- If the invoice changes (a payment arrives, someone edits it) before the person confirms, the confirm is refused and the proposal must be prepared again.
 
 ## Cancellations
 

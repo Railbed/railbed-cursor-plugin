@@ -25,7 +25,8 @@ Documentation search works straight away, without signing in.
 | "Test my checkout end to end" | In Test mode, simulates paid, underpaid, declined and failed payments and checks what your webhook receiver and fulfilment did |
 | "What did we take yesterday?" | Totals paid payments for a period, each currency and settlement asset kept separate |
 | "Why are my webhooks failing?" | Reads endpoints and recent deliveries and explains each failure from its HTTP status and attempts |
-| "Make a payment link for $49" | Prepares the link for you to confirm in Railbed, then returns it once it exists |
+| "Who's past due on their subscription, and what's my MRR?" | Reads your subscriptions and recurring revenue, kept per currency, and prepares subscribing a customer to a plan, a cancellation, a pause or a resume for you to confirm in Railbed. Each period is an invoice the customer pays; nothing is charged automatically |
+| "Invoice Northwind for $49, I'll share the link" | Prepares the invoice, with lines, due date, card providers and reminders if you name them, for you to confirm in Railbed, then returns its link once it exists |
 
 ## What's included
 
@@ -38,7 +39,9 @@ Documentation search works straight away, without signing in.
 | `test-railbed-checkout` | Test checkout, webhooks and fulfilment in Test mode |
 | `inspect-payments` | Look up payments and orders and total paid payments for a period |
 | `diagnose-webhooks` | Explain failed deliveries and prepare endpoint changes |
-| `prepare-railbed-changes` | Prepare checkouts, payment links and cancellations for your confirmation |
+| `prepare-railbed-changes` | Prepare invoices, checkouts and cancellations for your confirmation |
+| `manage-subscriptions` | See subscriptions, plans and recurring revenue; subscribe a customer to a plan, or cancel, pause, resume or keep a subscription |
+| `improve-conversion` | See where Live buyers drop off, what converts by item, source, country, device and way to pay, and what one buyer did before leaving, then get changes grounded in those figures |
 
 **Commands:** `/railbed-connect`, `/railbed-integrate`, `/railbed-review-integration`, `/railbed-test-checkout`, `/railbed-payments-report` and `/railbed-webhook-doctor`.
 
@@ -59,7 +62,7 @@ Documentation search works straight away, without signing in.
 }
 ```
 
-Sign-in is OAuth with dynamic client registration and PKCE. Cursor registers itself and opens Railbed's sign-in page; there is no API key, token or client ID to configure. The plugin needs Railbed's MCP server 1.5.0 or later.
+Sign-in is OAuth with dynamic client registration and PKCE. Cursor registers itself and opens Railbed's sign-in page; there is no API key, token or client ID to configure. The plugin needs Railbed's MCP server 1.9.0 or later, and 1.11.0 for subscriptions.
 
 The server's tools fall into four groups. The server is the source of truth for tool names and schemas.
 
@@ -67,12 +70,12 @@ The server's tools fall into four groups. The server is the source of truth for 
 | --- | --- |
 | Docs, no sign-in | `railbed_docs_search`, `railbed_docs_read` |
 | Connection | `railbed_get_connection`, `railbed_connect`, `railbed_get_profile`, `railbed_get_account` |
-| Reads | payments and payment summaries, orders, customers, checkouts, payment links, webhook endpoints and deliveries, and the status of a proposed change |
-| Changes you confirm | create checkouts and payment links, cancel a payment link, add, edit or remove a webhook endpoint, send a test webhook; plus `railbed_simulate_payment` in Test mode |
+| Reads | payments and payment summaries, orders, customers, invoices, subscriptions, plans and recurring revenue, checkouts, payment links, webhook endpoints and deliveries, and the status of a proposed change |
+| Changes you confirm | create, email or void an invoice, subscribe a customer to a plan or cancel, pause, resume or keep a subscription, create checkouts and payment links, cancel a payment link, add, edit or remove a webhook endpoint, send a test webhook; plus `railbed_simulate_payment` in Test mode |
 
 ## Safety
 
-- **You confirm every change in Railbed.** Creating a checkout or payment link, cancelling a link and changing or testing a webhook produce a proposal with a confirmation link. Nothing runs until you, signed in to Railbed, confirm it there. The assistant reports a change as done only after Railbed says it completed.
+- **You confirm every change in Railbed.** Creating an invoice, subscription, checkout or payment link, emailing or voiding an invoice, cancelling, pausing, resuming or keeping a subscription, cancelling a link and changing or testing a webhook produce a proposal with a confirmation link. Nothing runs until you, signed in to Railbed, confirm it there. The assistant reports a change as done only after Railbed says it completed.
 - **One exception, Test mode only.** `railbed_simulate_payment` acts out a card provider's result on a started Test payment straight away. It moves no money, but your Test webhook endpoints receive real signed requests.
 - **Some things can't be done from here.** The tools can't move funds, refund payments, change payout wallets or fees, accept a held payment or show a secret key or signing secret. Those stay in the Railbed dashboard.
 - **One business, one mode.** A connection is fixed to the business and mode you approved. Tool arguments can't switch it.
@@ -101,7 +104,7 @@ To try the plugin from a clone, copy this folder to `~/.cursor/plugins/local/rai
 - [Privacy policy](https://railbed.com/privacy/) · [Terms](https://railbed.com/terms/)
 - Security reports: security@railbed.com
 
-Railbed is made by MediaGlobe. The logo is Railbed's own mark.
+Railbed is made by Railbed, LLC. The logo is Railbed's own mark.
 
 ## License
 

@@ -1,5 +1,5 @@
 ---
-description: Railbed payments. Apply whenever the task uses railbed_* MCP tools or touches Railbed checkout, payment, payment-link or webhook code. Read before write, browser-confirmed proposals, paid only from Railbed settlement evidence, no secrets in chat or code.
+description: Railbed payments. Apply whenever the task uses railbed_* MCP tools or touches Railbed checkout, payment, invoice, payment-link or webhook code. Read before write, browser-confirmed proposals, paid only from Railbed settlement evidence, no secrets in chat or code.
 alwaysApply: false
 ---
 

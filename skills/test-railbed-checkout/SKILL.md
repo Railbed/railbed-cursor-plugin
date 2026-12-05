@@ -15,7 +15,7 @@ description: Check a Railbed integration end to end in Test mode with railbed_si
 
 ## Get a started Test payment
 
-The payment must have been started: the buyer, or the person's server, entered an email and was given a way to pay. Simulating before that is refused.
+The payment must have been started: the buyer, or the person's server, entered an email and was given a way to pay. Simulating before that is refused. A session the person's server created with the buyer's `customer_email` (and every detail its checkout asks) starts by itself when its page opens in a browser where Test payments are on (Developers → **Turn on Test payments in this browser**), so opening its `url` there is enough.
 
 - From the person's integration: have them run their checkout in Test, or call `POST /v1/checkout_sessions` and `POST /v1/checkout_sessions/:id/start` from their server with a Test key.
 - Without code: prepare a Test payment link with `railbed_create_payment_link` (see `prepare-railbed-changes`), have the person confirm it, then ask the person to open the link and continue with an email. Never open the link or enter an email yourself: that starts a payment. `railbed_list_payments` with `status` `open` or `pending` finds recent payments, and `railbed_get_payment` shows `started_at`.
