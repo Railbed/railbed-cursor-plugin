@@ -13,6 +13,8 @@ description: Check a Railbed integration end to end in Test mode with railbed_si
 2. Before the first simulation, tell the person that the business's Test webhook endpoints receive real signed HTTP requests for each outcome. If a Test endpoint feeds a system that emails customers or ships goods, they should point it at a test receiver first; `railbed_list_webhooks` shows the endpoints.
 3. Agree what should happen on `paid`, `held`, a decline and a failure, so the result can be judged.
 
+Before simulating paid community access, agree on a harmless role and test account. A Test payment can grant real Discord roles. Telegram Test uses a sample channel. Check membership separately from the payment.
+
 ## Get a started Test payment
 
 The payment must have been started: the buyer, or the person's server, entered an email and was given a way to pay. Simulating before that is refused. A session the person's server created with the buyer's `customer_email` (and every detail its checkout asks) starts by itself when its page opens in a browser where Test payments are on (Developers → **Turn on Test payments in this browser**), so opening its `url` there is enough.

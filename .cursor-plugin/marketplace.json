@@ -5,14 +5,14 @@
     "email": "support@railbed.com"
   },
   "metadata": {
-    "description": "Railbed's official plugin for Cursor and Grok Bot.",
-    "version": "1.7.2"
+    "description": "Railbed's official plugin for Grok Build (formerly Cursor) and Grok Bot.",
+    "version": "1.9.0"
   },
   "plugins": [
     {
       "name": "railbed",
       "source": "./",
-      "description": "Build Railbed card checkout, inspect payments, manage subscriptions and diagnose webhooks, with every change confirmed in Railbed."
+      "description": "Build checkout, guide Discord and Telegram setup, track payments, diagnose webhooks and prepare invoices, subscriptions and refunds for confirmation in Railbed."
     }
   ]
 }

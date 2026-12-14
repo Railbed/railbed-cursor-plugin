@@ -1,13 +1,13 @@
 {
   "name": "railbed",
   "displayName": "Railbed",
-  "version": "1.7.2",
+  "version": "1.9.0",
   "minClientVersions": {
     "cursor": "3.13.0",
     "grokbot": "0.30.0",
     "sand": "0.30.0"
   },
-  "description": "Build Railbed card checkout, inspect payments, manage subscriptions and diagnose webhooks, with every change confirmed in Railbed.",
+  "description": "Build checkout, guide Discord and Telegram setup, track payments, diagnose webhooks and prepare invoices, subscriptions and refunds for confirmation in Railbed.",
   "author": {
     "name": "Railbed, LLC",
     "email": "support@railbed.com"
