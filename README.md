@@ -26,6 +26,7 @@ Documentation search works straight away, without signing in.
 | "Review my Railbed integration" | A read-only reviewer checks secret handling, idempotency, webhook signatures, fulfilment and Test/Live separation, and reports findings by file and line |
 | "Test my checkout end to end" | In Test mode, simulates paid, underpaid, declined and failed payments and checks what your webhook receiver and fulfilment did |
 | "What did we take yesterday?" | Totals paid payments for a period, each currency and settlement asset kept separate |
+| "Set up an online store for my candles in Test" | Asks for prices, stock and delivery, prepares the products, collections, shipping, tax and look for you to confirm in Railbed, then checks the result. Commerce isn't open to every business yet |
 | "Why are my webhooks failing?" | Reads endpoints and recent deliveries and explains each failure from its HTTP status and attempts |
 | "Who's past due on their subscription, and what's my MRR?" | Reads your subscriptions and recurring revenue, kept per currency, and prepares subscribing a customer to a plan, a cancellation, a pause or a resume for you to confirm in Railbed. Each period is an invoice the customer pays; nothing is charged automatically |
 | "Invoice Northwind for $49, I'll share the link" | Prepares the invoice, with lines, due date, card providers and reminders if you name them, for you to confirm in Railbed, then returns its link once it exists |
@@ -44,6 +45,7 @@ Documentation search works straight away, without signing in.
 | `prepare-railbed-changes` | Prepare invoices, checkouts and cancellations for your confirmation |
 | `manage-subscriptions` | See subscriptions, plans and recurring revenue; subscribe a customer to a plan, or cancel, pause, resume or keep a subscription |
 | `improve-conversion` | See where Live buyers drop off, what converts by item, source, country, device and way to pay, and what one buyer did before leaving, then get changes grounded in those figures |
+| `run-online-store` | Set up and run a Railbed Commerce store: products, delivery, tax, look, Shopify import, orders to send and opening it, each change confirmed by you |
 | `refund-payments` | See what was refunded and whether a refund arrived; prepare a refund of a paid payment, or record one made another way, for you to confirm |
 
 **Commands:** `/railbed-connect`, `/railbed-integrate`, `/railbed-review-integration`, `/railbed-test-checkout`, `/railbed-payments-report` and `/railbed-webhook-doctor`.
