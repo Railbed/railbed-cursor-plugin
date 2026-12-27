@@ -1,11 +1,11 @@
 ---
 name: manage-subscriptions
-description: Answer questions about Railbed subscriptions, plans and recurring revenue, and prepare subscribing a customer to a plan, cancelling, pausing, resuming or keeping a subscription for the person to confirm in Railbed. Use when asked about subscribers, MRR, churn, who is past due or in a trial, a plan's sign-up page, or to subscribe, cancel, pause, resume or keep a subscription. Each period is an invoice the customer pays themselves; nothing is charged automatically.
+description: Checks Railbed plans, subscribers, past-due invoices, MRR and churn. Use for recurring billing or a request to subscribe, pause, resume, keep or cancel. Each period is paid by invoice.
 ---
 
 # Manage subscriptions
 
-A Railbed subscription bills one customer every period **by invoice**: each period Railbed issues an ordinary invoice and the customer pays it by card on its page. Railbed stores no card, so nothing is ever charged automatically. Never say or imply "auto-renew", "you'll be charged", "billed automatically" or "card on file". A plan is a price many customers can subscribe to, with its own sign-up page.
+A Railbed subscription bills one customer every period **by invoice**: each period Railbed issues an ordinary invoice and the customer pays it on its page using an available method. Railbed stores no card, so nothing is ever charged automatically. Never say or imply "auto-renew", "you'll be charged", "billed automatically" or "card on file". A plan is a price many customers can subscribe to, with its own sign-up page.
 
 Start with `railbed_get_connection` and say which business and mode you are working in. A Test subscription never emails its customer.
 
@@ -17,6 +17,8 @@ Start with `railbed_get_connection` and say which business and mode you are work
 - Revenue: `railbed_get_subscription_metrics` with `period` `30d`, `90d` or `12m`. Every figure is per currency: never add currencies together or convert them. Rates are fractions (`0.1` is 10%), except `mrr_change.percent`, which is already a percentage; a pause is never churn.
 - `ending` means canceled at the end of the paid time and still running until then; don't call it ended. `past_due` means its latest invoice is unpaid after the due date. A period is paid only when Railbed says its invoice is paid, never because the customer says so.
 - Lists return a bounded page. Say when an answer covers one page, and use the metrics tool for totals.
+
+For a paid Discord or Telegram plan, check the actual role or channel membership separately. A paid invoice alone cannot establish access. For a new plan, a community rule or a recurring checkout, use the dashboard. `railbed_get_checkout` omits recurrence. Use the hosted checkout page for `checkout_recurring`. Use `integrate-railbed` for API setup.
 
 ## Prepare a change
 

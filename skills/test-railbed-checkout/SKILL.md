@@ -1,6 +1,6 @@
 ---
 name: test-railbed-checkout
-description: Check a Railbed integration end to end in Test mode with railbed_simulate_payment. Confirm a Test connection with Full access, get a started Test payment, simulate paid, underpaid, declined and failed, and confirm the webhook receiver and fulfilment behaved. Use when the person wants to test checkout, webhooks or fulfilment before going live.
+description: Tests a started Railbed payment in Test mode with Full access. Use for requested paid, underpaid, declined or failed simulations and checks of signed webhooks and fulfilment.
 ---
 
 # Test a Railbed checkout end to end
@@ -10,23 +10,25 @@ description: Check a Railbed integration end to end in Test mode with railbed_si
 ## Preconditions
 
 1. Call `railbed_get_connection`. The connection must be Test mode with Full access. On a Live connection, stop: the tool is refused there, and nothing in this skill applies to real payments. If needed, ask the person to approve a Test connection (see `connect-railbed`).
-2. Before the first simulation, tell the person that the business's Test webhook endpoints receive real signed HTTP requests for each outcome. If a Test endpoint feeds a system that emails customers or ships goods, they should point it at a test receiver first; `railbed_list_webhooks` shows the endpoints.
+2. Before the first simulation, tell the person that Test endpoints can receive real signed HTTP requests for subscribed events. If a Test endpoint feeds a system that emails customers or ships goods, they should point it at a test receiver first; `railbed_list_webhooks` shows the endpoints.
 3. Agree what should happen on `paid`, `held`, a decline and a failure, so the result can be judged.
 
 Before simulating paid community access, agree on a harmless role and test account. A Test payment can grant real Discord roles. Telegram Test uses a sample channel. Check membership separately from the payment.
 
 ## Get a started Test payment
 
-The payment must have been started: the buyer, or the person's server, entered an email and was given a way to pay. Simulating before that is refused. A session the person's server created with the buyer's `customer_email` (and every detail its checkout asks) starts by itself when its page opens in a browser where Test payments are on (Developers → **Turn on Test payments in this browser**), so opening its `url` there is enough.
+The payment must have been started: the buyer, or the person's server, entered an email and was given a way to pay. Simulating before that is refused. A session the person's server created with the buyer's `customer_email` (and every detail its checkout asks) can start automatically after any required community confirmation when its page opens in a browser where Test payments are on (Developers → **Turn on Test payments in this browser**), so check the stored attempt before simulating.
 
 - From the person's integration: have them run their checkout in Test, or call `POST /v1/checkout_sessions` and `POST /v1/checkout_sessions/:id/start` from their server with a Test key.
-- Without code: prepare a Test payment link with `railbed_create_payment_link` (see `prepare-railbed-changes`), have the person confirm it, then ask the person to open the link and continue with an email. Never open the link or enter an email yourself: that starts a payment. `railbed_list_payments` with `status` `open` or `pending` finds recent payments, and `railbed_get_payment` shows `started_at`.
+- Without code, an Owner can prepare a Test payment link with `railbed_create_payment_link` (see `prepare-railbed-changes`). After the person confirms and `railbed_get_operation` shows `completed`, ask them to open the link and continue with an email. Never open the link or enter an email yourself: that starts a payment. `railbed_list_payments` with `status` `open` or `pending` finds recent payments, and `railbed_get_payment` shows `started_at`.
 
 Use a new payment for each scenario that finishes a payment. A declined outcome keeps the payment open, so it can be retried on the same payment.
 
 ## Run the outcomes
 
-Call `railbed_simulate_payment` with `payment_id` and `outcome`:
+First read `railbed_get_payment` for the exact ID. Verify Test mode, a non-null `started_at` and an unfinished, unexpired attempt. Stop if the ID, mode or requested outcome is unclear. A request for a test plan alone makes no changes.
+
+Call `railbed_simulate_payment` with `payment_id` and an explicit `outcome`. Omitting the outcome defaults to `paid`. After a timeout read the same payment and delivery history before deciding what remains unverified. Avoid replaying a simulation blindly.
 
 | Outcome | What Railbed does | Expected on the person's side |
 |---|---|---|

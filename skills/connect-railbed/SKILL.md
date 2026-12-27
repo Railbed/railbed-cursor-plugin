@@ -1,28 +1,28 @@
 ---
 name: connect-railbed
-description: Check or establish the Railbed connection before any account work. Use when a Railbed tool asks for sign-in or refuses access, when a task needs a particular business or Test or Live mode, when the person asks to connect, switch or disconnect Railbed, or to explain what a connection can do. The public docs tools need no connection.
+description: Connects or switches a Railbed business, checks Test or Live access and troubleshoots sign-in or permission errors. Use for connection requests and account setup. Public documentation needs no sign-in.
 ---
 
 # Connect Railbed
 
 For first setup in an app or website, start with the read-only project walkthrough in `integrate-railbed` using the workspace the person authorized. Identify the existing checkout before asking stack questions. No account connection is needed for that step. Skip project inspection for account-only tasks.
 
-The plugin's MCP server is `https://mcp.railbed.io/mcp`; in Grok Build (formerly Cursor) it is listed as `plugin-railbed-railbed`. `railbed_docs_search` and `railbed_docs_read` work without sign-in. Every other tool needs an OAuth sign-in and an approved business.
+The plugin's MCP server is `https://mcp.railbed.io/mcp`; in Grok Build (formerly Cursor) it is listed as `plugin-railbed-railbed`. `railbed_docs_search` and `railbed_docs_read` work without sign-in. Account tools require OAuth. Reading business records also requires a current approval.
 
 ## Before account work
 
 1. Call `railbed_get_connection`.
-2. If it returns a connected business, state the business name, the mode (Test or Live) and the access (Read only or Full) before reading records or preparing a change, and check that they fit the task.
-3. If it returns no connection, follow the approval steps below.
+2. Only `connection.state` of `connected` grants access. State the business, mode and access. Stop before reading records if the business or mode differs from the request. Pending mode and access are placeholders.
+3. If it returns no active approval, follow the approval steps below.
 4. If a tool answers that sign-in is needed, let the host run its normal OAuth flow. The person signs in to Railbed in their browser with the account they use for the dashboard. Never ask for a password, login code, token, API key or cookie in chat.
 
 ## Approve a business
 
-1. Call `railbed_connect`. It returns an approval URL that works for 15 minutes. The call itself grants nothing.
-2. Give the person the URL. On the page they choose the business, Test or Live, and Read only or Full access. Live and Full access are preselected; Test and Read only are under Options. Explain the choices that matter for their task (Test for trying things with simulated payments, Read only for reporting) and let them choose. Never open or confirm the page for them.
+1. Call `railbed_connect`. An existing approval can return without a link. Otherwise share only the returned `approval_url`. Its `connection.expiresAt` deadline is in Unix milliseconds. The call itself grants nothing.
+2. On the page they choose the business, Test or Live, and Read only or Full access. Live and Full access are preselected; Test and Read only are under Options. Explain the choices that matter for their task (Test for trying things with simulated payments, Read only for reporting) and let them choose. Never open or confirm the page for them.
 3. When they say they are done, call `railbed_get_connection` again and report what was approved.
 
-Signing in and approving a business are separate steps. A sign-in without an approved business can only read public documentation.
+An Owner or Developer can approve the connection. An Owner is required for store access and to propose checkout, invoice, subscription or refund changes. A Developer with Full access can prepare webhook changes and run Test simulations. Full access never overrides role permissions.
 
 ## When the connection does not fit
 

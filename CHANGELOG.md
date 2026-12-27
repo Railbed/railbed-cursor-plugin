@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.1 — 2026-12-27
+
+- Clarify which tasks require an Owner, when to use a tracking link and how to reconcile payments, refunds and missing settlement figures.
+- Check store imports and shipments after confirmation. Keep requests for a list or a diagnosis read-only.
+- Use the pinned setup CLI with the reference guides and connection endpoint at `https://railbed.com/checkouts.md`.
+- Shorten skill descriptions and add review checks for retries, invoice payments and Commerce orders.
+
 ## 1.11.0 — 2026-12-25
 
 - New skill, `run-online-store`: set up and run a Railbed Commerce store with the merchant. Read the store, its products and orders, then prepare products, delivery, tax, discounts, pages, the look, a Shopify import, tracking numbers and opening for the person to confirm in Railbed. Commerce isn't open to every business yet.

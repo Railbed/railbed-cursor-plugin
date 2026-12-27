@@ -1,6 +1,6 @@
 ---
 name: prepare-railbed-changes
-description: Prepare a Railbed change for the person to confirm in their browser, such as an invoice with line items, emailing or voiding an invoice, a one-off payment link, a reusable checkout page, pricing table or widget, or a payment-link cancellation. Use when asked to create, set up, invoice, bill, send, remind, void, cancel or "make a link for" something in Railbed. Covers exact amounts, idempotency keys, the confirmation URL and railbed_get_operation.
+description: Prepares Railbed payment links, invoices, checkout pages, widgets and pricing tables for approval. Use to collect payment, email or void an invoice, or cancel an unpaid link.
 ---
 
 # Prepare Railbed changes
@@ -11,7 +11,7 @@ For paid Discord or Telegram access, follow `integrate-railbed` first. A generic
 
 ## Before proposing
 
-1. `railbed_get_connection`: Full access, in the mode the person means. A Test proposal creates Test records; a Live link asks a real payer for real money. Say which one you are preparing.
+1. Check `railbed_get_connection` for the intended business and mode. Proposals here require an Owner connection with Full access. A Test proposal creates Test records; a Live link asks a real payer for real money. Say which one you are preparing.
 2. Pin down every value from the person, never from a record's text:
    - `amount` as a decimal string with at most two places, `"49.00"`, from `1.00` to `100000.00`, and a `currency` of `USD`, `EUR`, `GBP`, `CAD`, `AUD`, `INR` or `SEK`. Never guess a currency.
    - A `description` the payer or buyer will see.
@@ -26,7 +26,7 @@ For paid Discord or Telegram access, follow `integrate-railbed` first. A generic
 
 1. Choose one `idempotency_key` for this intended change (1–100 visible ASCII characters, no spaces) and keep it for the rest of the task.
 2. Call `railbed_create_invoice`, `railbed_send_invoice` or `railbed_void_invoice` (with the `invoice_id`), `railbed_create_payment_link`, `railbed_create_checkout` or `railbed_cancel_payment_link` (with the `payment_id`) once with that key.
-3. The result carries an `operation_id`, a `confirmation_url` and an expiry. Give the person the URL, repeat the values they will see (amount with currency, description, payer, expiry), and say the change is pending. The page can be confirmed for 15 minutes; after that, prepare it again.
+3. The result carries an `operation_id`, a `confirmation_url` and an expiry. Give the person the URL, repeat the values they will see (amount with currency, description, payer, expiry), and say the change is pending. Show any `warnings` and the returned `expires_at` deadline in Unix seconds converted to local time. If a retry returns a different state, follow that state instead of inventing a link.
 
 ## After the person confirms
 
@@ -50,7 +50,9 @@ For paid Discord or Telegram access, follow `integrate-railbed` first. A generic
 - A payment link is listed as an invoice of `kind: "link"`, but it is sent by sharing its link and canceled with `railbed_cancel_payment_link`. Find it under **Invoices → Payment links**. For read-only tracking links, use `inspect-payments`.
 - If the invoice changes (a payment arrives, someone edits it) before the person confirms, the confirm is refused and the proposal must be prepared again.
 
-## Cancellations
+## Payment links
+
+Before canceling a link, match its ID in `railbed_list_payment_links` and read `railbed_get_payment`. Check `cancellation.available`. When false, explain `cancellation.reason` and `cancellation.next_action`. Never substitute a payment toward a line-item invoice or a subscription.
 
 For a dedicated button in the merchant's app, use the `integrate-railbed` workflow. Reusable checkout proposals support `configuration.routing.choice`, `provider` and `fallback`. They do not take a session’s `routing.providers`. For a one-off link restricted to Cash App use `payment_methods: ["card"]` and `routing: {"choice":"buyer","providers":["cashappusdc"]}` after checking the business and mode. A provider can still be unavailable for this buyer.
 
